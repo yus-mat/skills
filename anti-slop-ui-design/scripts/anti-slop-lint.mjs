@@ -1,0 +1,173 @@
+#!/usr/bin/env node
+// anti-slop-lint — レンダリング後の実スタイルで「機械判定できるルール(①群)」を決定論的に検査する。
+// 使い方: node anti-slop-lint.mjs <url|htmlファイル> [...more]
+//   例) node anti-slop-lint.mjs ./index.html https://example.com/pricing
+// 出力: 人間可読サマリ + 末尾にJSON。hard violation が1件でもあれば exit 1。
+// 判断が要るルール(R1の装飾/機能・R10・R11・R9a 等)はここでは扱わない（SKILL.md側でモデルが判断）。
+
+import { chromium } from 'playwright-core';
+import { pathToFileURL } from 'node:url';
+import { existsSync } from 'node:fs';
+
+const CHROME = process.env.CHROME_PATH || '/usr/bin/google-chrome';
+const args = process.argv.slice(2);
+if (args.length === 0) {
+  console.error('usage: node anti-slop-lint.mjs <url|file> [...]');
+  process.exit(2);
+}
+const targets = args.map((a) =>
+  /^https?:\/\//.test(a) ? a : (existsSync(a) ? pathToFileURL(a).href : a)
+);
+
+// ===== ブラウザ内で走る検査本体（計算後スタイルで判定） =====
+function auditInPage() {
+  const out = [];
+  const add = (rule, sev, msg, el) => out.push({ rule, sev, msg, where: label(el) });
+  const px = (v) => (v && v !== 'normal' ? parseFloat(v) || 0 : 0);
+  const MONO = /mono|consol|menlo|courier|sfmono|ui-monospace/i;
+  function label(el) {
+    if (!el || !el.tagName) return '';
+    const t = (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 28);
+    const cls = el.classList && el.classList.length ? '.' + [...el.classList].join('.') : '';
+    return `${el.tagName.toLowerCase()}${cls}${t ? ` “${t}”` : ''}`;
+  }
+  function directText(el) {
+    let s = '';
+    for (const n of el.childNodes) if (n.nodeType === 3) s += n.nodeValue;
+    return s.trim();
+  }
+  // 本文=空白を含む or 日本語(CJK)を含む。空白なしの単一トークン(APIキー/URL/数値)は本文でない=許可。
+  const isProse = (t) => /\s/.test(t) || /[　-鿿＀-￯]/.test(t);
+  function visibleBorder(cs) {
+    return ['Top', 'Right', 'Bottom', 'Left'].filter(
+      (s) => px(cs['border' + s + 'Width']) > 0 && cs['border' + s + 'Style'] !== 'none'
+    );
+  }
+  const hasBg = (cs) => {
+    const b = cs.backgroundColor;
+    return b && b !== 'transparent' && b !== 'rgba(0, 0, 0, 0)';
+  };
+  // コントロール/中身(入力欄・ボタン・リンク・アイコン・画像・ラベル)は「箱」ではない（カード/コンテナのみ対象）
+  const CONTROL = /^(INPUT|TEXTAREA|SELECT|BUTTON|A|SVG|IMG|LABEL|DL|DT|DD|TABLE|THEAD|TBODY|TR|TD|TH|UL|OL|LI)$/;
+  const isBox = (el, cs) =>
+    !CONTROL.test(el.tagName) && (hasBg(cs) || visibleBorder(cs).length > 0) && px(cs.borderRadius) > 0;
+
+  const els = [...document.body.querySelectorAll('*')];
+  for (const el of els) {
+    const cs = getComputedStyle(el);
+    const fs = px(cs.fontSize);
+    const fw = parseInt(cs.fontWeight, 10) || 400;
+    const txt = directText(el);
+
+    if (txt) {
+      // R3 見出しの太さ超過
+      if (fs >= 28 && fw > 600) add('R3', 'violation', `ディスプレイ(${Math.round(fs)}px)で font-weight ${fw} (>600)`, el);
+      else if (fs >= 18 && fs < 28 && fw >= 700) add('R3', 'candidate', `小見出し(${Math.round(fs)}px)で font-weight 700`, el);
+      // R4 ディスプレイのイタリック
+      if (fs >= 24 && /italic/.test(cs.fontStyle)) add('R4', 'violation', `ディスプレイ(${Math.round(fs)}px)で italic`, el);
+      // R1 大文字アイブロウ（装飾/機能の別はモデル判断）
+      if (cs.textTransform === 'uppercase') {
+        const ls = px(cs.letterSpacing);
+        if (MONO.test(cs.fontFamily) || (fs > 0 && ls / fs >= 0.05))
+          add('R1', 'candidate', `uppercase + ${MONO.test(cs.fontFamily) ? '等幅' : `字間${(ls / fs).toFixed(3)}em`}`, el);
+      }
+      // R2 本文への等幅
+      if (MONO.test(cs.fontFamily) && isProse(txt))
+        add('R2', 'violation', `本文に等幅フォント: “${txt.slice(0, 24)}”`, el);
+    }
+
+    // R5 同一要素に border + shadow
+    if (visibleBorder(cs).length > 0 && cs.boxShadow && cs.boxShadow !== 'none')
+      add('R5', 'violation', `border と box-shadow を併用`, el);
+
+    // R9b 箱in箱（背景/枠 + 角丸 の入れ子）
+    if (isBox(el, cs)) {
+      let p = el.parentElement;
+      while (p && p !== document.body) {
+        if (isBox(p, getComputedStyle(p))) { add('R9b', 'violation', `箱の中に箱 (親: ${label(p)})`, el); break; }
+        p = p.parentElement;
+      }
+    }
+  }
+
+  // R7 アイコン署名（Lucide: viewBox 24 + stroke-width 1.5 + 丸キャップ）
+  for (const svg of document.querySelectorAll('svg')) {
+    const vb = (svg.getAttribute('viewBox') || '').trim();
+    const node = svg.querySelector('[stroke-width]') || svg;
+    const sw = parseFloat(node.getAttribute('stroke-width') || getComputedStyle(node).strokeWidth) || 0;
+    const cap = node.getAttribute('stroke-linecap') || getComputedStyle(node).strokeLinecap;
+    const lucideVB = /0 0 24 24/.test(vb);
+    if (lucideVB && Math.abs(sw - 1.5) < 0.01 && cap === 'round')
+      add('R7', 'candidate', `Lucide署名 (viewBox24/1.5px/round)`, svg);
+  }
+
+  // R8 装飾区切り線（<hr> と、兄弟で反復しない一辺ボーダー）。表/リストの行区切りは除外。
+  let dividers = 0;
+  for (const hr of document.querySelectorAll('hr')) { dividers++; }
+  for (const el of els) {
+    if (/^(TR|TD|TH|LI)$/.test(el.tagName)) continue;
+    const cs = getComputedStyle(el);
+    const sides = visibleBorder(cs);
+    if (sides.length !== 1) continue;
+    const parent = el.parentElement;
+    if (!parent) continue;
+    const sameSideSibs = [...parent.children].filter((c) => {
+      if (c === el) return true;
+      const b = visibleBorder(getComputedStyle(c));
+      return b.length === 1 && b[0] === sides[0];
+    });
+    if (sameSideSibs.length >= 2) continue; // 反復=リスト/行の区切りとみなし除外
+    dividers++;
+  }
+
+  // L5 等分ボックスの横並び（信号）
+  const signals = [];
+  for (const el of els) {
+    const cs = getComputedStyle(el);
+    if (!/flex|grid/.test(cs.display)) continue;
+    const kids = [...el.children];
+    const boxes = kids.filter((k) => isBox(k, getComputedStyle(k)));
+    if (boxes.length >= 3) {
+      const ws = boxes.map((b) => b.getBoundingClientRect().width);
+      const eq = Math.max(...ws) - Math.min(...ws) <= 2;
+      if (eq) signals.push({ rule: 'L5', sev: 'signal', msg: `等分な箱が横一列に${boxes.length}個`, where: label(el) });
+    }
+  }
+
+  return { findings: out, counts: { dividers, dividerBudget: 2 }, signals };
+}
+
+// ===== 実行 =====
+const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'] });
+const report = [];
+for (const url of targets) {
+  const page = await browser.newPage({ viewport: { width: 1200, height: 900 } });
+  try {
+    await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
+    const r = await page.evaluate(auditInPage);
+    report.push({ target: url, ...r });
+  } catch (e) {
+    report.push({ target: url, error: String(e) });
+  } finally {
+    await page.close();
+  }
+}
+await browser.close();
+
+// ===== 出力 =====
+let hard = 0;
+for (const r of report) {
+  console.log(`\n=== ${r.target} ===`);
+  if (r.error) { console.log('  ERROR:', r.error); continue; }
+  const hv = r.findings.filter((f) => f.sev === 'violation');
+  const cand = r.findings.filter((f) => f.sev === 'candidate');
+  hard += hv.length;
+  if (hv.length === 0) console.log('  [A群] hard violation: なし ✅');
+  for (const f of hv) console.log(`  ✗ [${f.rule}] ${f.msg}  — ${f.where}`);
+  for (const f of cand) console.log(`  ? [${f.rule}] ${f.msg}  — ${f.where}  (モデル確認)`);
+  console.log(`  区切り線(装飾): ${r.counts.dividers} / 予算 ${r.counts.dividerBudget}${r.counts.dividers > r.counts.dividerBudget ? '  ⚠超過' : ''}`);
+  for (const s of r.signals) console.log(`  ⚑ [${s.rule}] ${s.msg}  — ${s.where}  (要意図確認)`);
+}
+console.log('\n--- JSON ---');
+console.log(JSON.stringify(report, null, 2));
+process.exit(hard > 0 ? 1 : 0);

@@ -1,0 +1,38 @@
+# anti-slop-lint
+
+レンダリング後の実スタイルで、機械判定できるルール（①群）を決定論的に検査するリンター。
+判断が要るルール（②群: R1の装飾/機能・R6・R9a・R10・R11・L5の是非）は SKILL.md 側でモデルが確認する。
+
+## 必要環境
+- Node 18+（ESM）
+- Chrome/Chromium（既定 `/usr/bin/google-chrome`。`CHROME_PATH` で変更可）
+- 依存: `playwright-core`
+
+## セットアップ
+```
+cd scripts
+npm init -y
+npm install playwright-core
+```
+
+## 使い方
+```
+node anti-slop-lint.mjs <url|htmlファイル> [...]
+# 例
+node anti-slop-lint.mjs ./index.html
+node anti-slop-lint.mjs https://example.com/pricing https://example.com/settings
+CHROME_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" node anti-slop-lint.mjs ./index.html
+```
+
+## 判定対象（①群）
+R1(大文字アイブロウ候補) / R2(本文の等幅) / R3(見出し太さ>600) / R4(ディスプレイのイタリック) /
+R5(同一要素の border＋shadow) / R7(Lucide署名 1.5px・丸キャップ・24×24) /
+R8(装飾区切り線の本数, 表/リストの行区切りは除外) / R9b(箱in箱) / L5(等分ボックス横並び=信号)。
+
+## 出力
+人間可読サマリ＋末尾にJSON。`violation` が1件以上で exit 1、無ければ exit 0。
+`candidate`/`signal` は exit コードに影響しない（モデル確認用）。
+
+## 注意（ヒューリスティックの限界）
+- 「箱」はカード/コンテナのみ対象。入力欄・ボタン・リンク・アイコン・表・リストは“中身”として除外。
+- R1/R6/R7 は候補検出（最終判断はモデル）。CJKは空白で区切らないため、本文判定はCJK在否も見る。

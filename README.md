@@ -2,6 +2,21 @@
 
 Agent skills by [@yus-mat](https://github.com/yus-mat).
 
+## Skills
+
+<!-- SKILLS:START -->
+
+- **anti-slop-ui-design** — 画面・ページ・コンポーネントのUI/UXを新規に作る、または既存を直すときに使う。
+- **design-tally** — Count banned design patterns in UI work and report the tally before presenting anything.
+
+<!-- SKILLS:END -->
+
+Regenerate the list above from each skill's `SKILL.md` frontmatter:
+
+```
+python3 scripts/gen-readme.py
+```
+
 ## design-tally
 
 A counting pass for UI work, not a taste guide.
@@ -49,6 +64,19 @@ UI を新規に作るとき、または既存を直すときに発動するデ�
 
 しきい値は `B'` 節にキャリブレーション済みの既定値を持ち、★ブランド依存の4項目
 （字間・見出し太さ上限・区切り線本数・カード総数目安）だけ自チームの基準に差し替える。
+
+完成前チェックは機械判定とモデル判定に分かれる。前者はレンダリング後の実スタイルを
+Chrome 経由で検査するリンターが担当し、R1/R2/R3/R4/R5/R7/R8/R9b と L5（等分ボックス信号）を
+決定論的に数える:
+
+```
+node anti-slop-ui-design/scripts/anti-slop-lint.mjs <url|htmlファイル> [...]
+```
+
+hard violation が1件でもあれば exit 1 なので、フックや CI のゲートに使える
+（Node 18+、`playwright-core`、system Chrome が必要。詳細は `anti-slop-ui-design/scripts/README.md`）。
+装飾か機能かの区別（R1）、言い直し（R10）、バリアントの使い回し（R11）など、
+数えるだけでは裁けない項目はモデル側のチェックリストに残してある。
 
 付属リファレンス:
 
