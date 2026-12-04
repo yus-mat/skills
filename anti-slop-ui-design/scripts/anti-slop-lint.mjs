@@ -49,8 +49,13 @@ function auditInPage() {
   };
   // コントロール/中身(入力欄・ボタン・リンク・アイコン・画像・ラベル)は「箱」ではない（カード/コンテナのみ対象）
   const CONTROL = /^(INPUT|TEXTAREA|SELECT|BUTTON|A|SVG|IMG|LABEL|DL|DT|DD|TABLE|THEAD|TBODY|TR|TD|TH|UL|OL|LI)$/;
+  const hasShadow = (cs) => cs.boxShadow && cs.boxShadow !== 'none';
   const isBox = (el, cs) =>
-    !CONTROL.test(el.tagName) && (hasBg(cs) || visibleBorder(cs).length > 0) && px(cs.borderRadius) > 0;
+    !CONTROL.test(el.tagName) &&
+    (hasBg(cs) || visibleBorder(cs).length > 0 || hasShadow(cs)) &&
+    px(cs.borderRadius) > 0;
+  // 箱の種類: 枠(border) / 影(shadow) / 面(背景トーンのみ)
+  const boxKind = (cs) => ({ border: visibleBorder(cs).length > 0, shadow: !!hasShadow(cs) });
 
   const els = [...document.body.querySelectorAll('*')];
   for (const el of els) {
@@ -80,13 +85,21 @@ function auditInPage() {
     if (visibleBorder(cs).length > 0 && cs.boxShadow && cs.boxShadow !== 'none')
       add('R5', 'violation', `border と box-shadow を併用`, el);
 
-    // R9b 箱in箱（背景/枠 + 角丸 の入れ子）
+    // R9b 同種の箱の段重ね（枠の中の枠・影の中の影）と、面の2段重ね。
+    // コンテナの中に背景トーンのみの“面”を1段置くのは許可。
     if (isBox(el, cs)) {
-      let p = el.parentElement;
-      while (p && p !== document.body) {
-        if (isBox(p, getComputedStyle(p))) { add('R9b', 'violation', `箱の中に箱 (親: ${label(p)})`, el); break; }
-        p = p.parentElement;
+      const k = boxKind(cs);
+      const ancestors = [];
+      for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+        const pcs = getComputedStyle(p);
+        if (isBox(p, pcs)) ancestors.push({ p, k: boxKind(pcs) });
       }
+      const sameBorder = k.border && ancestors.find((a) => a.k.border);
+      const sameShadow = k.shadow && ancestors.find((a) => a.k.shadow);
+      const toneOnly = !k.border && !k.shadow;
+      if (sameBorder) add('R9b', 'violation', `枠の箱の中に枠の箱 (親: ${label(sameBorder.p)})`, el);
+      else if (sameShadow) add('R9b', 'violation', `影の箱の中に影の箱 (親: ${label(sameShadow.p)})`, el);
+      else if (toneOnly && ancestors.length >= 2) add('R9b', 'violation', `面が2段以上重なっている (親: ${label(ancestors[0].p)})`, el);
     }
   }
 
