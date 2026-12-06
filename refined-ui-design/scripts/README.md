@@ -32,7 +32,7 @@ node refined-lint.mjs https://example.com/settings https://example.com/pricing
 | T3 | font-weight が 4 種以上 | violation |
 | T4 | font-size が 10 種以上 | violation |
 | T5 | 32px 以上の欧文で letter-spacing ≥ 0 | candidate |
-| T6 | 浮いた層（fixed/absolute・dialog・[popover]・role=menu 等とその子孫）以外の影、または浮いた層で blur > 24px。オフセット0・blur0 のリングと inset は線の代用として除外 | violation |
+| T6 | 浮いた層（fixed/absolute・dialog・[popover]・role=menu 等・ドラッグ中の要素とその子孫）以外の影、または浮いた層で blur > 24px。オフセット0・blur0 のリングと inset は線の代用として除外 | violation |
 | T7 | 有彩色の色相が 2 系統以上（30°ビン）、または有彩色の背景面積が 10% 超 | candidate |
 | T8 | 数字を含む td/th が `tabular-nums` でない | candidate |
 | T9 | `<p>` の行長が欧文 80ch 超・和文 45字超 | candidate |
@@ -45,4 +45,4 @@ node refined-lint.mjs https://example.com/settings https://example.com/pricing
 ## 注意（ヒューリスティックの限界）
 - hover / focus など状態のスタイルは静的な描画では見えない。状態は E② で確認する。
 - T7 は状態色（成功・警告・危険）も数える。状態を示す箇所だけなら残してよい。
-- T6 の「浮いた層」は position と role で推定する。sticky ヘッダーは浮いた層に数えないので、影を付けると違反になる（ヘアラインで区切る）。
+- T6 の「浮いた層」は position・role・ドラッグ状態（`aria-grabbed="true"`・`data-dragging`・`data-state="dragging"`・`is-dragging` 等のクラス）で推定する。sticky ヘッダーは浮いた層に数えないので、影を付けると違反になる（ヘアラインで区切る）。

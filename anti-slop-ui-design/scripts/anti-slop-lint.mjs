@@ -50,10 +50,27 @@ function auditInPage() {
   // コントロール/中身(入力欄・ボタン・リンク・アイコン・画像・ラベル)は「箱」ではない（カード/コンテナのみ対象）
   const CONTROL = /^(INPUT|TEXTAREA|SELECT|BUTTON|A|SVG|IMG|LABEL|DL|DT|DD|TABLE|THEAD|TBODY|TR|TD|TH|UL|OL|LI)$/;
   const hasShadow = (cs) => cs.boxShadow && cs.boxShadow !== 'none';
+  // タグ・バッジ・アバター・ドット・進捗バー等の小さな要素は“中身”で箱ではない（SKILL.md 用語）。
+  // 箱＝ブロックレベルで、高さ40px以上かつ幅80px以上のもの。
+  const isSmallOrInline = (el, cs) => {
+    if (/^inline/.test(cs.display)) return true;
+    const r = el.getBoundingClientRect();
+    return r.height < 40 || r.width < 80;
+  };
   const isBox = (el, cs) =>
     !CONTROL.test(el.tagName) &&
+    !isSmallOrInline(el, cs) &&
     (hasBg(cs) || visibleBorder(cs).length > 0 || hasShadow(cs)) &&
     px(cs.borderRadius) > 0;
+  // ドラッグ中の要素は状態レイヤー（R5 の例外）。
+  const DRAG_CLASS = /(^|[\s_-])(is-)?dragg(ing|ed)\b|sortable-(chosen|drag|ghost)/;
+  const isDragging = (el) => {
+    for (let p = el; p && p !== document.body; p = p.parentElement) {
+      if (p.getAttribute('aria-grabbed') === 'true' || p.hasAttribute('data-dragging') ||
+          p.getAttribute('data-state') === 'dragging' || DRAG_CLASS.test(p.getAttribute('class') || '')) return true;
+    }
+    return false;
+  };
   // 箱の種類: 枠(border) / 影(shadow) / 面(背景トーンのみ)
   const boxKind = (cs) => ({ border: visibleBorder(cs).length > 0, shadow: !!hasShadow(cs) });
 
@@ -81,8 +98,8 @@ function auditInPage() {
         add('R2', 'violation', `本文に等幅フォント: “${txt.slice(0, 24)}”`, el);
     }
 
-    // R5 同一要素に border + shadow
-    if (visibleBorder(cs).length > 0 && cs.boxShadow && cs.boxShadow !== 'none')
+    // R5 同一要素に border + shadow（ドラッグ中などの状態レイヤーは除外）
+    if (visibleBorder(cs).length > 0 && cs.boxShadow && cs.boxShadow !== 'none' && !isDragging(el))
       add('R5', 'violation', `border と box-shadow を併用`, el);
 
     // R9b 同種の箱の段重ね（枠の中の枠・影の中の影）と、面の2段重ね。

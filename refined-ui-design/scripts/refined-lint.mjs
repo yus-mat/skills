@@ -74,14 +74,17 @@ function auditInPage() {
       return { inset, x, y, blur, spread };
     });
   }
-  // 浮いた層: fixed/absolute、dialog、[popover]、メニュー/ツールチップ等の role。祖先も見る。
+  // 浮いた層: fixed/absolute、dialog、[popover]、メニュー/ツールチップ等の role、ドラッグ中の要素。祖先も見る。
   const FLOAT_ROLE = /^(dialog|alertdialog|menu|listbox|tooltip|status|alert)$/;
+  const DRAG_CLASS = /(^|[\s_-])(is-)?dragg(ing|ed)\b|sortable-(chosen|drag|ghost)/;
   function isFloating(el) {
     for (let p = el; p && p !== document.body; p = p.parentElement) {
       const cs = getComputedStyle(p);
       if (/fixed|absolute/.test(cs.position)) return true;
       if (p.tagName === 'DIALOG' || p.hasAttribute('popover')) return true;
       if (FLOAT_ROLE.test(p.getAttribute('role') || '')) return true;
+      if (p.getAttribute('aria-grabbed') === 'true' || p.hasAttribute('data-dragging') ||
+          p.getAttribute('data-state') === 'dragging' || DRAG_CLASS.test(p.getAttribute('class') || '')) return true;
     }
     return false;
   }
