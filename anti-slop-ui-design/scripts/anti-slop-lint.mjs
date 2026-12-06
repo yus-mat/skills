@@ -168,7 +168,12 @@ function auditInPage() {
 }
 
 // ===== 実行 =====
-const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'] });
+// Chrome のサンドボックスは有効にして起動する（Playwright の既定は無効なので明示する）。
+// root で動くコンテナ等で起動できないときだけ LINT_NO_SANDBOX=1 で無効にする。
+const browser = await chromium.launch({
+  executablePath: CHROME,
+  chromiumSandbox: process.env.LINT_NO_SANDBOX !== '1',
+});
 const report = [];
 for (const url of targets) {
   const page = await browser.newPage({ viewport: { width: 1200, height: 900 } });
