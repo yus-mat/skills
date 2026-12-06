@@ -7,6 +7,7 @@ Agent skills by [@yus-mat](https://github.com/yus-mat).
 <!-- SKILLS:START -->
 
 - **anti-slop-ui-design** — 画面・ページ・コンポーネントのUI/UXを新規に作る、または既存を直すときに使う。
+- **refined-ui-design** — UIをモダンで洗練されたクリスプな見た目にしたいときに使う。
 
 <!-- SKILLS:END -->
 
@@ -51,6 +52,39 @@ hard violation が1件でもあれば exit 1 なので、フックや CI のゲ�
 
 ```
 npx skills add yus-mat/skills@anti-slop-ui-design
+```
+
+## refined-ui-design
+
+anti-slop-ui-design の対になるテイストのスキル。日本語で書かれている。anti-slop が「やってはいけないこと（床）」を
+扱うのに対し、こちらは「モダンで洗練されたクリスプな見た目（天井）」の基準を与える。方向（高密度・余白広め・
+エディトリアル等）は特定せず、どの方向でも効く規律を書いてある。
+
+- **A. クリスプの原則**（端を立てる・値はトークンからだけ・タイポで階層・無彩色の段階＋アクセント1色・
+  余白の強弱・光学調整・状態の作り込み・短い動き）
+- **B. 既定トークン**（文字サイズ・字間・ウェイト・余白・角丸・ヘアライン・ニュートラル・影など。★はブランド依存）
+- **C. 禁止される言い訳**（「この1箇所だけトークン外」「浮いた層だから大きい影」等）と解決策
+- **D. 手順**: 方向を1行で書き、トークン表を先に書き出してから組む
+
+anti-slop のルール5（同一要素に border＋影 禁止）とは矛盾しない。通常の面はヘアラインか面のトーン差で区切り、
+影は浮いた層（メニュー・モーダル等）だけに使う。
+
+完成前チェックには専用のリンターがある。角丸・ウェイト・文字サイズの種類数、浮いた層以外の影、書体の数を
+violation として、余白スケール外・字間・有彩色・tabular 数字・行長を candidate として数える:
+
+```
+node refined-ui-design/scripts/refined-lint.mjs <url|htmlファイル> [...]
+```
+
+付属リファレンス:
+
+- `references/fonts.md` … 書体の選定条件と候補（Inter・無指定は既定にしない）
+- `references/pressure-tests.md` … 違反ゼロでも凡庸になりやすいお題と合格条件
+
+### Install
+
+```
+npx skills add yus-mat/skills@refined-ui-design
 ```
 
 ## License
