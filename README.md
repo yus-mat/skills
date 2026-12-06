@@ -6,7 +6,7 @@ Agent skills by [@yus-mat](https://github.com/yus-mat).
 
 <!-- SKILLS:START -->
 
-- **anti-slop-ui-design** — 画面・ページ・コンポーネントのUI/UXを新規に作る、または既存を直すときに使う。
+- **anti-slop-ui-design** — UI/UXデザイン全般で使う。
 - **refined-ui-design** — UIをモダンで洗練されたクリスプな見た目にしたいときに使う。
 
 <!-- SKILLS:END -->
