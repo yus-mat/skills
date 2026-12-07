@@ -17,6 +17,8 @@ Regenerate the list above from each skill's `SKILL.md` frontmatter:
 python3 scripts/gen-readme.py
 ```
 
+The linters under each skill's `scripts/` need `playwright-core` and a system Chrome. In this repo, run `npm install` once at the root; in an installed skill, run `npm install` inside its `scripts/`.
+
 ## anti-slop-ui-design
 
 UI を新規に作るとき、または既存を直すときに発動するデザインスキル。日本語で書かれている。
@@ -39,7 +41,7 @@ node anti-slop-ui-design/scripts/anti-slop-lint.mjs <url|htmlファイル> [...]
 ```
 
 hard violation が1件でもあれば exit 1 なので、フックや CI のゲートに使える
-（Node 18+、`playwright-core`、system Chrome が必要。詳細は `anti-slop-ui-design/scripts/README.md`）。
+（Node 18+、`playwright-core`、system Chrome が必要。準備は `scripts/` で `npm install`。詳細は `anti-slop-ui-design/scripts/README.md`）。
 装飾か機能かの区別（R1）、言い直し（R10）、バリアントの使い回し（R11）など、
 数えるだけでは裁けない項目はモデル側のチェックリストに残してある。
 
@@ -75,6 +77,8 @@ violation として、余白スケール外・字間・有彩色・tabular 数�
 ```
 node refined-ui-design/scripts/refined-lint.mjs <url|htmlファイル> [...]
 ```
+
+（anti-slop と同じく Node 18+、`playwright-core`、system Chrome が必要。準備は `scripts/` で `npm install`）
 
 付属リファレンス:
 

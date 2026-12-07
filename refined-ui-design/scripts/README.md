@@ -9,11 +9,12 @@
 - 依存: `playwright-core`
 
 ## セットアップ
+インストールしたスキルで使うとき（`scripts/package.json` の依存を入れる）:
 ```
 cd scripts
-npm init -y
-npm install playwright-core
+npm install
 ```
+このリポジトリで開発するときは、リポジトリ直下で `npm install` を1回実行すれば両スキルのリンターが動く。
 
 ## 使い方
 ```

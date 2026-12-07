@@ -1,0 +1,8 @@
+{
+  "name": "refined-lint",
+  "private": true,
+  "description": "refined-ui-design のリンター。node refined-lint.mjs <url|htmlファイル>",
+  "dependencies": {
+    "playwright-core": "^1.65.2"
+  }
+}

@@ -9,7 +9,11 @@ import { chromium } from 'playwright-core';
 import { pathToFileURL } from 'node:url';
 import { existsSync } from 'node:fs';
 
-const CHROME = process.env.CHROME_PATH || '/usr/bin/google-chrome';
+const DEFAULT_CHROME =
+  process.platform === 'darwin'
+    ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+    : '/usr/bin/google-chrome';
+const CHROME = process.env.CHROME_PATH || DEFAULT_CHROME;
 const args = process.argv.slice(2);
 if (args.length === 0) {
   console.error('usage: node anti-slop-lint.mjs <url|file> [...]');

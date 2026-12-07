@@ -1,0 +1,8 @@
+{
+  "name": "anti-slop-lint",
+  "private": true,
+  "description": "anti-slop-ui-design のリンター。node anti-slop-lint.mjs <url|htmlファイル>",
+  "dependencies": {
+    "playwright-core": "^1.65.2"
+  }
+}
