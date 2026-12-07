@@ -5,15 +5,30 @@
 // 出力: 人間可読サマリ + 末尾にJSON。hard violation が1件でもあれば exit 1。
 // 判断が要るルール(R1の装飾/機能・R10・R11・R9a 等)はここでは扱わない（SKILL.md側でモデルが判断）。
 
-import { chromium } from 'playwright-core';
-import { pathToFileURL } from 'node:url';
+import { pathToFileURL, fileURLToPath } from 'node:url';
 import { existsSync } from 'node:fs';
+import { dirname } from 'node:path';
+
+// 準備不足（依存・Chrome）は、やるべき操作を表示して exit 2 で止める（違反の exit 1 と区別する）。
+const SCRIPTS_DIR = dirname(fileURLToPath(import.meta.url));
+let chromium;
+try {
+  ({ chromium } = await import('playwright-core'));
+} catch (e) {
+  if (e?.code !== 'ERR_MODULE_NOT_FOUND') throw e;
+  console.error(`playwright-core が見つかりません。初回だけ次を実行してください:\n  cd "${SCRIPTS_DIR}" && npm install`);
+  process.exit(2);
+}
 
 const DEFAULT_CHROME =
   process.platform === 'darwin'
     ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
     : '/usr/bin/google-chrome';
 const CHROME = process.env.CHROME_PATH || DEFAULT_CHROME;
+if (!existsSync(CHROME)) {
+  console.error(`Chrome が見つかりません: ${CHROME}\nChrome / Chromium の実行ファイルを CHROME_PATH で指定してください。例:\n  CHROME_PATH="/path/to/chrome" node anti-slop-lint.mjs <url|htmlファイル>`);
+  process.exit(2);
+}
 const args = process.argv.slice(2);
 if (args.length === 0) {
   console.error('usage: node anti-slop-lint.mjs <url|file> [...]');

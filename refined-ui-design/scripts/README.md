@@ -50,6 +50,7 @@ node refined-lint.mjs https://example.com/settings https://example.com/pricing
 ## 出力
 人間可読サマリ（末尾に実測トークン: 角丸・太さ・サイズ・書体・有彩色面積）＋JSON。
 `violation` が1件以上、または読み込みエラーで exit 1、無ければ exit 0。
+`playwright-core` や Chrome が見つからないときは、必要な操作を表示して exit 2。
 
 ## 注意（ヒューリスティックの限界）
 - hover / focus など状態のスタイルは静的な描画では見えない。状態は E② で確認する。
