@@ -7,7 +7,6 @@ Agent skills by [@yus-mat](https://github.com/yus-mat).
 <!-- SKILLS:START -->
 
 - **anti-slop-ui-design** — UI/UXデザイン全般で使う。
-- **product-ux-design** — 画面・機能・LPを作る前に、何を主役にするかを決める情報設計のヒアリングに使う。
 - **refined-ui-design** — UIをモダンで洗練されたクリスプな見た目にしたいときに使う。
 
 <!-- SKILLS:END -->
@@ -86,29 +85,6 @@ node refined-ui-design/scripts/refined-lint.mjs <url|htmlファイル> [...]
 
 ```
 npx skills add yus-mat/skills@refined-ui-design
-```
-
-## product-ux-design
-
-anti-slop-ui-design（床）と refined-ui-design（天井）の前に使う、情報設計のヒアリングのスキル。日本語で書かれている。
-画面の主役を決める情報（誰が・何をしに来て・何ができたら成功か）は依頼者のほうが持っているので、描く前に聞いて、
-答えをブリーフにまとめて UI スキルに渡す。**このスキル自体は描かない**（サイズ・配置・色・密度は書かない）。
-
-- **A. 聞くかどうか**: 誰・主タスク・成功の定義のどれかが依頼から引用できず、質問できるときだけ聞く。
-  「おまかせ」なら推奨を仮定として明記して進む。文言修正などの小改修では使わない
-- **B. 聞き方**: 1回に1問、最大3問。選択肢ごとに「選ぶと主役が何になるか」と推奨を付ける。LP は CTA の行き先・対象・証拠の有無を聞く
-- **C. 渡すもの**: ブリーフ（誰・状況・主タスク・成功の定義・制約・仮定）と、主役1つ・脇役4つまで・出さないもの（行き先つき）
-- **D. モード**: ① 描く前 ② 仕様→IA ③ 課題の壁打ち
-
-付属リファレンス:
-
-- `references/examples.md` … 請求管理SaaS・家計簿アプリ・店舗向けLP の、聞いたことと渡したブリーフの記入例
-- `references/pressure-tests.md` … 聞くべき／聞かずに進むべきお題と合格条件、テストのログ
-
-### Install
-
-```
-npx skills add yus-mat/skills@product-ux-design
 ```
 
 ## License
