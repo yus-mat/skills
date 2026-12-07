@@ -5,15 +5,16 @@
 
 ## 必要環境
 - Node 18+（ESM）
-- Chrome/Chromium（既定 `/usr/bin/google-chrome`。`CHROME_PATH` で変更可）
+- Chrome/Chromium（既定: macOS は `/Applications/Google Chrome.app/...`、それ以外は `/usr/bin/google-chrome`。`CHROME_PATH` で変更可）
 - 依存: `playwright-core`
 
 ## セットアップ
+インストールしたスキルで使うとき（`scripts/package.json` の依存を入れる）:
 ```
 cd scripts
-npm init -y
-npm install playwright-core
+npm install
 ```
+このリポジトリで開発するときは、リポジトリ直下で `npm install` を1回実行すれば両スキルのリンターが動く。
 
 ## 使い方
 ```
@@ -40,6 +41,7 @@ R8(装飾区切り線の本数, 表/リストの行区切りは除外) / R9b(同
 ## 出力
 人間可読サマリ＋末尾にJSON。`violation` が1件以上で exit 1、無ければ exit 0。
 `candidate`/`signal` は exit コードに影響しない（モデル確認用）。
+`playwright-core` や Chrome が見つからないときは、必要な操作を表示して exit 2。
 
 ## 注意（ヒューリスティックの限界）
 - 「箱」はカード/コンテナのみ対象。入力欄・ボタン・リンク・アイコン・表・リストは“中身”として除外。

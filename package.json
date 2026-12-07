@@ -1,0 +1,8 @@
+{
+  "name": "yus-mat-skills",
+  "private": true,
+  "description": "開発用。npm install で各スキルの scripts/ のリンターがそのまま動く",
+  "devDependencies": {
+    "playwright-core": "^1.65.2"
+  }
+}
