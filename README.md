@@ -8,6 +8,7 @@ Agent skills by [@yus-mat](https://github.com/yus-mat).
 
 - **anti-slop-ui-design** — UI/UXデザイン全般で使う。
 - **refined-ui-design** — UIをモダンで洗練されたクリスプな見た目にしたいときに使う。
+- **ui-taste-interview** — UIに「テイスト（作り手の好み・方向性）」を足すスキルを作りたいときに使う。
 
 <!-- SKILLS:END -->
 
@@ -89,6 +90,32 @@ node refined-ui-design/scripts/refined-lint.mjs <url|htmlファイル> [...]
 
 ```
 npx skills add yus-mat/skills@refined-ui-design
+```
+
+## ui-taste-interview
+
+anti-slop-ui-design と refined-ui-design に「テイスト（作り手の好み・方向性）」を足すためのスキル。日本語で書かれている。
+2つのスキルは方向を持たないので、整って洗練されていても誰が作っても同じ顔になる。このスキルはスキル作成者に
+テイストを聞き取り、**テイストごとに1つのスキル `taste-<名前>/`** を生成する。既存の2スキルは変更しない。
+
+- **聞き取り**: 好き3つ・嫌い2つの参照と「どこが」を集め、方向の1行・★トークンの上書き・署名的な手（3〜5個、値つき）・
+  やらないこと、の4種に翻訳する。形容詞のままは残さない
+- **比較描画**: 同じお題を「anti-slop＋refined だけ」と「＋下書きテイスト」で描画して並べ、作成者の指摘で直す。
+  2本のお題で「効いている」と言われるまで生成しない
+- **上書き範囲**: 既存スキルの★項目（書体・文字サイズ・角丸・ニュートラル・アクセントなど）だけ。固定値と anti-slop の
+  A ルールは破らない。テイストの大半は、既存スキルが規定していない構図・主役の作り方・画像の扱い・文言の声で出す
+- **発動**: 生成された `taste-<名前>` は、名指しされたとき（またはプロジェクトの CLAUDE.md / AGENTS.md が指定したとき）だけ発動する。
+  複数のテイストを入れても衝突しない
+
+付属リファレンス:
+
+- `references/taste-template.md` … 生成するテイストスキルと聞き取りログの雛形
+- `references/comparison-briefs.md` … 比較描画のお題と `compare.html` の雛形
+
+### Install
+
+```
+npx skills add yus-mat/skills@ui-taste-interview
 ```
 
 ## License
