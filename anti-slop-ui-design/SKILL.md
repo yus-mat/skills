@@ -135,6 +135,6 @@ node scripts/anti-slop-lint.mjs <url|htmlファイル> [...]
 <!--
 メンテ用:
 - 承認済みアイコンセットは references/approved-icons.md。
-- プレッシャーテストのお題は references/pressure-tests.md。
+- プレッシャーテストのお題と記録は、リポジトリの maintenance/anti-slop-ui-design/（pressure-tests.md・log.md。インストールには含まれない）。
 - 鍛え方: サブエージェントにお題を振り、A/Bに逃げたら抜け道を C に追記して塞ぐ。合格まで反復。
 -->

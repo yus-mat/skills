@@ -13,6 +13,8 @@ Agent skills by [@yus-mat](https://github.com/yus-mat).
 
 <!-- SKILLS:END -->
 
+Maintainer-only material (pressure tests, trial logs) lives in `maintenance/<skill>/`, outside the skill folders, so `npx skills add` does not install it.
+
 Regenerate the list above from each skill's `SKILL.md` frontmatter:
 
 ```
@@ -50,7 +52,9 @@ hard violation が1件でもあれば exit 1 なので、フックや CI のゲ�
 付属リファレンス:
 
 - `references/approved-icons.md` … アイコンの承認基準（既定: Phosphor Regular）
-- `references/pressure-tests.md` … スキルを鍛える負荷テストのお題
+
+メンテ用（リポジトリだけにあり、インストールされない）: `maintenance/anti-slop-ui-design/` の
+`pressure-tests.md`（スキルを鍛える負荷テストのお題）と `log.md`（見つけた抜け道と対策の記録）。
 
 ### Install
 
@@ -85,7 +89,9 @@ node refined-ui-design/scripts/refined-lint.mjs <url|htmlファイル> [...]
 付属リファレンス:
 
 - `references/fonts.md` … 書体の選定条件と候補（Inter・無指定は既定にしない）
-- `references/pressure-tests.md` … 違反ゼロでも凡庸になりやすいお題と合格条件
+
+メンテ用（リポジトリだけにあり、インストールされない）: `maintenance/refined-ui-design/` の
+`pressure-tests.md`（違反ゼロでも凡庸になりやすいお題と合格条件）と `log.md`（見つけた抜け道と対策の記録）。
 
 ### Install
 
@@ -96,22 +102,24 @@ npx skills add yus-mat/skills@refined-ui-design
 ## ui-taste-interview
 
 anti-slop-ui-design と refined-ui-design に「テイスト（作り手の好み・方向性）」を足すためのスキル。日本語で書かれている。
-2つのスキルは方向を持たないので、整って洗練されていても誰が作っても同じ顔になる。このスキルはスキル作成者に
-テイストを聞き取り、**テイストごとに1つのスキル `taste-<名前>/`** を生成する。既存の2スキルは変更しない。
+2つのスキルは方向を持たないので、整って洗練されていても誰が作っても同じ顔になる。このスキルはプロダクトの作り手に
+テイストを聞き取り、**そのプロダクトのリポジトリに `.claude/skills/taste-<名前>/`** を生成する。既存の2スキルは変更しない。
 
-- **聞き取り**: 好き3つ・嫌い2つの参照と「どこが」を集め、方向の1行・★トークンの上書き・署名的な手（3〜5個、値つき）・
+- **聞き取り**: まずプロダクトの既存のブランド資産（ロゴ・色・書体・今の画面）を聞き、次に好き3つ・嫌い2つの参照と「どこが」を集め、方向の1行・★トークンの上書き・署名的な手（3〜5個、値つき）・
   やらないこと、の4種に翻訳する。形容詞のままは残さない
 - **比較描画**: 同じお題を「anti-slop＋refined だけ」と「＋下書きテイスト」で描画して並べ、作成者の指摘で直す。
   2本のお題で「効いている」と言われるまで生成しない
 - **上書き範囲**: 既存スキルの★項目（書体・文字サイズ・角丸・ニュートラル・アクセントなど）だけ。固定値と anti-slop の
   A ルールは破らない。テイストの大半は、既存スキルが規定していない構図・主役の作り方・画像の扱い・文言の声で出す
-- **発動**: 生成された `taste-<名前>` は、名指しされたとき（またはプロジェクトの CLAUDE.md / AGENTS.md が指定したとき）だけ発動する。
-  複数のテイストを入れても衝突しない
+- **発動**: 生成された `taste-<名前>` はプロジェクト用スキルなので、そのプロジェクトのUIタスクだけで発動する。
+  プロダクトと一緒にコミットされ、ブランドが変われば同じリポジトリで直す。このスキルの配布リポジトリには置かない
 
 付属リファレンス:
 
 - `references/taste-template.md` … 生成するテイストスキルと聞き取りログの雛形
 - `references/comparison-briefs.md` … 比較描画のお題と `compare.html` の雛形
+
+メンテ用（リポジトリだけにあり、インストールされない）: `maintenance/ui-taste-interview/log.md`（試走で見つけた抜け道と対策の記録）。
 
 ### Install
 
@@ -150,7 +158,9 @@ node micro-interaction-design/scripts/motion-lint.mjs <url|htmlファイル> [..
 - `references/snippets.md` … 採用した箇所の実装例（スイッチ・チェック・タブの下線・トースト・メニュー・モーダル・開閉・
   リストの出入り・数値の変化・完了の印・ボトムシート・スワイプで削除・方向のある切り替え・並べ替え（FLIP）・
   サイドバーの折りたたみ・画像の拡大・新着の知らせ・トーストの重なりなど24種。reduced-motion 込み）
-- `references/pressure-tests.md` … お題と合格条件、スキルなし／ありの比較ログ
+
+メンテ用（リポジトリだけにあり、インストールされない）: `maintenance/micro-interaction-design/` の
+`pressure-tests.md`（お題と合格条件）と `log.md`（スキルなし／ありの比較と見つけた抜け道の記録）。
 
 ### Install
 

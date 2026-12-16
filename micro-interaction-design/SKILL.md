@@ -166,5 +166,5 @@ node scripts/motion-lint.mjs <url|htmlファイル> [...]
 <!--
 メンテ用:
 - 実装例は references/snippets.md。値を変えるときは B と snippets 0 を同時に直す。
-- プレッシャーテストのお題は references/pressure-tests.md。抜け道は C に追記して塞ぐ。
+- プレッシャーテストのお題と記録は、リポジトリの maintenance/micro-interaction-design/（pressure-tests.md・log.md。インストールには含まれない）。抜け道は C に追記して塞ぐ。
 -->
