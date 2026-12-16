@@ -158,7 +158,9 @@ node micro-interaction-design/scripts/motion-lint.mjs <url|htmlファイル> [..
 - `references/snippets.md` … 採用した箇所の実装例（スイッチ・チェック・タブの下線・トースト・メニュー・モーダル・開閉・
   リストの出入り・数値の変化・完了の印・ボトムシート・スワイプで削除・方向のある切り替え・並べ替え（FLIP）・
   サイドバーの折りたたみ・画像の拡大・新着の知らせ・トーストの重なりなど24種。reduced-motion 込み）
-- `references/pressure-tests.md` … お題と合格条件、スキルなし／ありの比較ログ
+
+メンテ用（リポジトリだけにあり、インストールされない）: `maintenance/micro-interaction-design/` の
+`pressure-tests.md`（お題と合格条件）と `log.md`（スキルなし／ありの比較と見つけた抜け道の記録）。
 
 ### Install
 
