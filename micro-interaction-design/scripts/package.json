@@ -1,0 +1,8 @@
+{
+  "name": "motion-lint",
+  "private": true,
+  "description": "micro-interaction-design のリンター。node motion-lint.mjs <url|htmlファイル>",
+  "dependencies": {
+    "playwright-core": "^1.65.2"
+  }
+}
